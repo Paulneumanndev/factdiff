@@ -1,5 +1,5 @@
 name: factdiff fact change check
-description: Show which facts (figures, quotes, names, negations) changed between two versions of a text. Fails on any change if asked.
+description: Show which figures, quotes, names and negations changed between two versions of a text.
 branding:
   icon: git-pull-request
   color: orange
