@@ -72,7 +72,7 @@ A guardrail for AI copy editing: let the model rewrite, then reject the rewrite 
 Show the fact changes of an edited article in the job summary, or fail the job when an edit was supposed to be style only.
 
 ```yaml
-- uses: Paulneumanndev/factdiff@v0.1.0
+- uses: Paulneumanndev/factdiff@v0.1.1
   with:
     old: drafts/article-v1.md
     new: content/article.md

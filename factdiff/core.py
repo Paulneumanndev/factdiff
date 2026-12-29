@@ -20,7 +20,7 @@ _SCALE = (r"(?:percentage points?|prozentpunkte|percent|per cent|prozent|%|milli
           r"mrd\.?|thousand|tausend|trillion|m\b|k\b)")
 _CURRENCY = r"(?:€|\$|£|EUR|USD|GBP|Euro|euros?|dollars?|pounds?)"
 _FIGURE = re.compile(
-    rf"(?i:(?P<hedge>{_HEDGE})\s+)?(?P<fig>(?:{_CURRENCY}\s?)?\d[\d.,]*\d|(?:{_CURRENCY}\s?)?\d)"
+    rf"(?i:(?P<hedge>{_HEDGE})\s+)?(?P<fig>(?:{_CURRENCY}\s?)?\d{{1,3}}(?: \d{{3}})+(?![\d.,]*\d)|(?:{_CURRENCY}\s?)?\d[\d.,]*\d|(?:{_CURRENCY}\s?)?\d)"
     rf"(?P<tail>(?i:(?:\s?{_SCALE})?(?:\s?{_CURRENCY})?))",
 )
 _QUOTE = re.compile("“([^“”]+?)”|„([^“”„]+?)[“”]|«([^«»]+?)»|»([^«»]+?)«|\"([^\"]+?)\"")
@@ -28,6 +28,12 @@ _NEGATION = re.compile(r"(?i)\b(?:not|no|never|none|nobody|nothing|neither|nor|w
                        r"nichts|niemand|weder|ohne)\b|n't\b")
 _CAP = re.compile(r"(?<![\w-])[A-ZÄÖÜÀ-Þ][\w'’\-]+")
 _SENTENCE = re.compile(r"(?:(?<=[.!?…])|(?<=[.!?…][\"”“»«]))\s+(?=[\"„“»«]?[A-ZÄÖÜ0-9])|\n\s*\n")
+# A full stop after these does not end a sentence: "Nov. 30", "K. W. Marvel", "Dr. Weber", "am 3. März".
+_ABBREVIATION = re.compile(
+    r"(?:\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Okt|Nov|Dec|Dez|Dr|Prof|Mr|Mrs|Ms|St|Sen|Rep|Gov|Gen|No|Nr|Ch|"
+    r"Vol|Fig|Abb|vs|ca|bzw|Abs|Art|et al|z\. ?B|d\. ?h|u\. ?a)|(?<![\w'])[A-ZÄÖÜ])\.$")
+_ORDINAL = re.compile(r"(?:^|\s)\d{1,2}\.$")
+_MONTH = re.compile(r"(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b")
 _GERMAN = re.compile(r"(?i)\b(?:und|der|die|das|nicht|ist|mit|von|für|auf|dem|den|ein|eine|sich|auch|wird)\b")
 
 
@@ -62,7 +68,7 @@ class Report:
 
 
 def _plain(text: str) -> str:
-    text = unicodedata.normalize("NFKC", text).replace(" ", " ")
+    text = unicodedata.normalize("NFKC", text).replace("\u00a0", " ").replace("\u2019", "'")
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -71,8 +77,17 @@ def words(text: str) -> list[str]:
 
 
 def sentences(text: str) -> list[Sentence]:
+    parts, last = [], 0
+    for m in _SENTENCE.finditer(text):
+        before = text[last:m.start()]
+        if "\n\n" not in re.sub(r"[ \t]", "", m.group(0)) and (
+                _ABBREVIATION.search(before[-12:]) or _ORDINAL.search(before[-5:]) and _MONTH.match(text, m.end())):
+            continue
+        parts.append(before)
+        last = m.end()
+    parts.append(text[last:])
     out, pos = [], 0
-    for part in _SENTENCE.split(text):
+    for part in parts:
         idx = text.find(part, pos)
         if part.strip():
             out.append(Sentence(_plain(part), text.count("\n", 0, idx) + 1))

@@ -61,3 +61,23 @@ def test_cli(tmp_path, capsys):
     assert main([str(a), str(b), "--fail"]) == 1
     assert main([str(a), str(a), "--fail"]) == 0
     assert main([str(a), str(b), "-f", "json"]) == 0
+
+
+def test_abbreviations_do_not_end_a_sentence():
+    from factdiff.core import sentences
+    for text in ("The probe flew on Nov. 30, 2022.", "The report by K. W. Marvel is out.", "Dr. Weber came.",
+                 "Die Sitzung ist am 3. März 2026."):
+        assert [s.text for s in sentences(text)] == [text]
+    assert len(sentences("He left. She stayed.")) == 2
+    assert len(sentences("It closed in 2022. Nobody came.")) == 2
+
+
+def test_apostrophe_style_is_not_a_change():
+    from factdiff.core import diff
+    assert not diff("We saw the Sun’s light and it didn’t fade.", "We saw the Sun's light and it didn't fade.").changes
+
+
+def test_spaces_as_thousands_separator():
+    from factdiff.core import figures
+    assert figures("There were 634 000 deaths and 1 250 000 cases.") == ["634 000", "1 250 000"]
+    assert figures("In 2025 100 people came.") == ["2025", "100"]
