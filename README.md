@@ -84,7 +84,8 @@ Show the fact changes of an edited article in the job summary, or fail the job w
 - It compares wording-level facts. A claim that changes in plain words ("approved" to "rejected") is only caught if it involves a negation, a figure, a quote or a name.
 - Sentences are paired by similarity. A sentence rewritten beyond recognition shows up as removed and added, with its facts listed on both sides.
 - Numbers written as words ("twelve") are not read.
-- Related: [misquote](https://github.com/Paulneumanndev/misquote) checks quotes against their sources, [numcheck](https://github.com/Paulneumanndev/numcheck) does the same for figures.
+- Related: [misquote](https://github.com/Paulneumanndev/misquote) checks quotes against their sources, [numcheck](https://github.com/Paulneumanndev/numcheck) does the same for figures, [datecheck](https://github.com/Paulneumanndev/datecheck) for dates. [quietedit](https://github.com/Paulneumanndev/quietedit) uses factdiff to watch published pages.
+- To let an AI assistant run these checks on its own draft, use the MCP server [factcheck-mcp](https://github.com/Paulneumanndev/factcheck-mcp).
 
 ## Tests
 
